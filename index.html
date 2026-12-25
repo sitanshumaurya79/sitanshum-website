@@ -3,88 +3,89 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Cricket Blaster 2D</title>
+  <title>Cricket 3D Pro</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
     body {
-      background: #0d1b2a;
+      background: #0a0f1c;
       color: #fff;
       font-family: 'Segoe UI', system-ui, sans-serif;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      min-height: 100vh;
       overflow: hidden;
       touch-action: manipulation;
     }
-    .game-wrap {
-      position: relative;
-      width: 100%;
-      max-width: 480px;
+    #canvas-container {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
       height: 100vh;
-      max-height: 760px;
-      background: #1b4332;
-      overflow: hidden;
-      box-shadow: 0 12px 40px rgba(0,0,0,0.6);
-      border-radius: 12px;
-    }
-    canvas {
-      display: block;
-      width: 100%;
-      height: 100%;
     }
     .hud {
-      position: absolute;
-      top: 12px;
-      left: 12px;
-      right: 12px;
+      position: fixed;
+      top: 14px;
+      left: 14px;
+      right: 14px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      background: rgba(13, 27, 42, 0.85);
-      padding: 10px 14px;
-      border-radius: 12px;
-      border: 1px solid rgba(255,255,255,0.15);
-      backdrop-filter: blur(6px);
+      background: rgba(10, 15, 28, 0.78);
+      padding: 10px 16px;
+      border-radius: 14px;
+      border: 1px solid rgba(255,255,255,0.18);
+      backdrop-filter: blur(8px);
       pointer-events: none;
+      z-index: 5;
     }
-    .score-box { font-size: 20px; font-weight: 800; color: #ffd166; }
+    .score-box { font-size: 24px; font-weight: 800; color: #ffd166; }
     .meta-box { font-size: 13px; color: #e0fbfc; text-align: right; line-height: 1.4; }
-    .ball-badge {
-      position: absolute;
-      top: 72px;
+    .badge {
+      position: fixed;
+      top: 82px;
       left: 50%;
       transform: translateX(-50%);
-      background: rgba(0,0,0,0.65);
-      padding: 4px 12px;
+      background: rgba(0, 0, 0, 0.65);
+      padding: 5px 16px;
       border-radius: 20px;
       font-size: 12px;
       font-weight: 700;
-      letter-spacing: 1px;
-      color: #a8dadc;
+      letter-spacing: 1.2px;
+      color: #70e000;
       pointer-events: none;
+      z-index: 5;
     }
     .toast {
-      position: absolute;
-      top: 32%;
+      position: fixed;
+      top: 30%;
       left: 50%;
       transform: translate(-50%, -50%) scale(0.5);
-      font-size: 46px;
+      font-size: 52px;
       font-weight: 900;
       color: #ffd166;
-      text-shadow: 0 4px 16px rgba(0,0,0,0.8);
+      text-shadow: 0 6px 24px rgba(0,0,0,0.85);
       opacity: 0;
       transition: all 0.2s ease-out;
       pointer-events: none;
-      text-align: center;
+      z-index: 6;
       white-space: nowrap;
     }
     .toast.show { opacity: 1; transform: translate(-50%, -50%) scale(1.1); }
+    .tip {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 13px;
+      color: rgba(255,255,255,0.85);
+      background: rgba(0,0,0,0.55);
+      padding: 6px 16px;
+      border-radius: 20px;
+      pointer-events: none;
+      z-index: 5;
+      white-space: nowrap;
+    }
     .overlay {
-      position: absolute;
+      position: fixed;
       inset: 0;
-      background: rgba(13, 27, 42, 0.88);
+      background: rgba(10, 15, 28, 0.85);
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -94,69 +95,52 @@
       z-index: 10;
     }
     .overlay.hidden { display: none; }
-    .overlay h1 { font-size: 36px; color: #ffd166; margin-bottom: 8px; }
-    .overlay p { font-size: 15px; color: #e0fbfc; margin-bottom: 24px; max-width: 300px; line-height: 1.5; }
+    .overlay h1 { font-size: 40px; color: #ffd166; margin-bottom: 10px; }
+    .overlay p { font-size: 16px; color: #e0fbfc; margin-bottom: 24px; max-width: 340px; line-height: 1.5; }
     .btn {
       background: linear-gradient(135deg, #ffd166, #f4a261);
-      color: #0d1b2a;
+      color: #0a0f1c;
       border: none;
-      padding: 14px 36px;
+      padding: 14px 38px;
       font-size: 18px;
       font-weight: 800;
       border-radius: 30px;
       cursor: pointer;
-      box-shadow: 0 6px 20px rgba(244, 162, 97, 0.4);
-      transition: transform 0.1s;
+      box-shadow: 0 8px 24px rgba(244, 162, 97, 0.45);
     }
     .btn:active { transform: scale(0.95); }
-    .tip {
-      position: absolute;
-      bottom: 14px;
-      left: 50%;
-      transform: translateX(-50%);
-      font-size: 13px;
-      color: rgba(255,255,255,0.75);
-      background: rgba(0,0,0,0.45);
-      padding: 5px 14px;
-      border-radius: 20px;
-      pointer-events: none;
-      white-space: nowrap;
-    }
   </style>
+  <!-- Three.js CDN for 3D Graphics -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 </head>
 <body>
-  <div class="game-wrap" id="gameWrap">
-    <canvas id="game"></canvas>
+  <div id="canvas-container"></div>
 
-    <div class="hud">
-      <div class="score-box"><span id="runs">0</span>/<span id="wickets">0</span></div>
-      <div class="meta-box">
-        <div>OVERS: <b id="overs">0.0</b> / 2.0</div>
-        <div>BEST: <b id="best">0</b></div>
-      </div>
-    </div>
-
-    <div class="ball-badge" id="ballType">READY</div>
-    <div class="toast" id="toast">SIX!</div>
-    <div class="tip">Tap / Click ya Spacebar se Bat ghumayein</div>
-
-    <div class="overlay" id="startScreen">
-      <h1>Cricket Blaster</h1>
-      <p>2 Overs (12 balls) ka match! Yellow ring ke paas ball aane par tap karein aur 4s &amp; 6s maarein.</p>
-      <button class="btn" id="startBtn">MATCH SHURU KAREIN</button>
-    </div>
-
-    <div class="overlay hidden" id="endScreen">
-      <h1>Innings Over!</h1>
-      <p id="finalSummary"></p>
-      <button class="btn" id="restartBtn">DOBARA KHELEIN</button>
+  <div class="hud">
+    <div class="score-box"><span id="runs">0</span>/<span id="wickets">0</span></div>
+    <div class="meta-box">
+      <div>OVERS: <b id="overs">0.0</b> / 2.0</div>
+      <div>BEST: <b id="best">0</b></div>
     </div>
   </div>
-  <script>
-    const canvas = document.getElementById('game');
-    const ctx = canvas.getContext('2d');
-    const wrap = document.getElementById('gameWrap');
 
+  <div class="badge" id="ballType">3D STADIUM READY</div>
+  <div class="toast" id="toast">SIX!</div>
+  <div class="tip">Screen par Tap/Click ya Spacebar se Bat swing karein</div>
+
+  <div class="overlay" id="startScreen">
+    <h1>Cricket 3D Pro</h1>
+    <p>3D stadium mein 2 overs (12 balls) ka match! Pitch par yellow ring mein ball aate hi tap karein.</p>
+    <button class="btn" id="startBtn">MATCH SHURU KAREIN</button>
+  </div>
+
+  <div class="overlay hidden" id="endScreen">
+    <h1>Innings Over!</h1>
+    <p id="finalSummary"></p>
+    <button class="btn" id="restartBtn">DOBARA KHELEIN</button>
+  </div>
+  <script>
+    // UI Elements
     const runsEl = document.getElementById('runs');
     const wicketsEl = document.getElementById('wickets');
     const oversEl = document.getElementById('overs');
@@ -167,19 +151,9 @@
     const endScreen = document.getElementById('endScreen');
     const finalSummary = document.getElementById('finalSummary');
 
-    let W, H;
-    function resize() {
-      W = wrap.clientWidth;
-      H = wrap.clientHeight;
-      canvas.width = W;
-      canvas.height = H;
-    }
-    window.addEventListener('resize', resize);
-    resize();
-
-    // Sound effects (Web Audio API)
+    // Web Audio Sound Effects
     const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-    function playTone(freq, type, dur, vol = 0.15) {
+    function playTone(freq, type, dur, vol = 0.14) {
       if (audioCtx.state === 'suspended') audioCtx.resume();
       const osc = audioCtx.createOscillator();
       const gain = audioCtx.createGain();
@@ -193,31 +167,158 @@
       osc.stop(audioCtx.currentTime + dur);
     }
 
+    // Three.js Setup
+    const container = document.getElementById('canvas-container');
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x1b3b6f);
+    scene.fog = new THREE.Fog(0x1b3b6f, 35, 110);
+
+    const camera = new THREE.PerspectiveCamera(52, window.innerWidth / window.innerHeight, 0.1, 200);
+    camera.position.set(0, 4.2, 13.5);
+    camera.lookAt(0, 1.2, -5);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    container.appendChild(renderer.domElement);
+
+    // Lighting
+    const hemiLight = new THREE.HemisphereLight(0xffffff, 0x2d6a4f, 0.8);
+    scene.add(hemiLight);
+
+    const sunLight = new THREE.DirectionalLight(0xfff1c1, 1.1);
+    sunLight.position.set(18, 28, 20);
+    sunLight.castShadow = true;
+    sunLight.shadow.mapSize.width = 1024;
+    sunLight.shadow.mapSize.height = 1024;
+    scene.add(sunLight);
+
+    // 3D Ground (Stadium Grass)
+    const groundGeo = new THREE.CircleGeometry(65, 64);
+    const groundMat = new THREE.MeshStandardMaterial({ color: 0x2d6a4f, roughness: 0.9 });
+    const ground = new THREE.Mesh(groundGeo, groundMat);
+    ground.rotation.x = -Math.PI / 2;
+    ground.receiveShadow = true;
+    scene.add(ground);
+
+    // Boundary Rope
+    const ropeGeo = new THREE.TorusGeometry(45, 0.25, 8, 64);
+    const ropeMat = new THREE.MeshStandardMaterial({ color: 0xffffff });
+    const rope = new THREE.Mesh(ropeGeo, ropeMat);
+    rope.rotation.x = Math.PI / 2;
+    rope.position.y = 0.25;
+    scene.add(rope);
+
+    // 3D Stadium Crowd Wall
+    const wallGeo = new THREE.CylinderGeometry(52, 48, 12, 48, 1, true);
+    const wallMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, side: THREE.BackSide });
+    const wall = new THREE.Mesh(wallGeo, wallMat);
+    wall.position.y = 6;
+    scene.add(wall);
+
+    // 3D Pitch
+    const pitchGeo = new THREE.BoxGeometry(3.2, 0.06, 22);
+    const pitchMat = new THREE.MeshStandardMaterial({ color: 0xd4a373, roughness: 0.85 });
+    const pitch = new THREE.Mesh(pitchGeo, pitchMat);
+    pitch.position.set(0, 0.03, -1);
+    pitch.receiveShadow = true;
+    scene.add(pitch);
+
+    // Timing Zone Ring (Yellow target near batsman)
+    const ringGeo = new THREE.RingGeometry(0.9, 1.15, 32);
+    const ringMat = new THREE.MeshBasicMaterial({ color: 0xffd166, side: THREE.DoubleSide });
+    const timingRing = new THREE.Mesh(ringGeo, ringMat);
+    timingRing.rotation.x = -Math.PI / 2;
+    timingRing.position.set(0, 0.08, 7.6);
+    scene.add(timingRing);
+
+    // Function to build 3D Stumps
+    function createStumps(zPos) {
+      const group = new THREE.Group();
+      const stumpMat = new THREE.MeshStandardMaterial({ color: 0xf8f9fa });
+      const bailMat = new THREE.MeshStandardMaterial({ color: 0xe63946 });
+      for (let i = -1; i <= 1; i++) {
+        const s = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 1.1, 12), stumpMat);
+        s.position.set(i * 0.25, 0.55, 0);
+        s.castShadow = true;
+        group.add(s);
+      }
+      const bail = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.07, 0.07), bailMat);
+      bail.position.set(0, 1.12, 0);
+      group.add(bail);
+      group.position.z = zPos;
+      return group;
+    }
+    scene.add(createStumps(9.2));  // Batsman end
+    scene.add(createStumps(-11));  // Bowler end
+
+    // 3D Batsman
+    const batsmanGroup = new THREE.Group();
+    const jerseyMat = new THREE.MeshStandardMaterial({ color: 0x0077b6 });
+    const skinMat = new THREE.MeshStandardMaterial({ color: 0xf4a261 });
+    const helmetMat = new THREE.MeshStandardMaterial({ color: 0x023e8a });
+
+    const body = new THREE.Mesh(new THREE.BoxGeometry(0.7, 1.1, 0.4), jerseyMat);
+    body.position.y = 1.25;
+    body.castShadow = true;
+    batsmanGroup.add(body);
+
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.28, 16, 16), skinMat);
+    head.position.y = 2.05;
+    batsmanGroup.add(head);
+
+    const helmet = new THREE.Mesh(new THREE.SphereGeometry(0.3, 16, 16, 0, Math.PI * 2, 0, Math.PI * 0.55), helmetMat);
+    helmet.position.y = 2.08;
+    batsmanGroup.add(helmet);
+
+    // 3D Cricket Bat (pivot for swinging)
+    const batPivot = new THREE.Group();
+    batPivot.position.set(0.45, 1.25, 0.2);
+    const blade = new THREE.Mesh(new THREE.BoxGeometry(0.18, 1.15, 0.06), new THREE.MeshStandardMaterial({ color: 0xe9c46a }));
+    blade.position.y = -0.55;
+    blade.castShadow = true;
+    batPivot.add(blade);
+    const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.4, 8), new THREE.MeshStandardMaterial({ color: 0x1d3557 }));
+    handle.position.y = 0.2;
+    batPivot.add(handle);
+    batsmanGroup.add(batPivot);
+
+    batsmanGroup.position.set(-0.95, 0, 8.2);
+    scene.add(batsmanGroup);
+
+    // 3D Cricket Ball
+    const ballMesh = new THREE.Mesh(
+      new THREE.SphereGeometry(0.18, 20, 20),
+      new THREE.MeshStandardMaterial({ color: 0xe63946, roughness: 0.35 })
+    );
+    ballMesh.castShadow = true;
+    ballMesh.position.set(0, 1.5, -10.5);
+    scene.add(ballMesh);
+
     // Game State
     const MAX_BALLS = 12;
     const MAX_WICKETS = 3;
-    let runs = 0, wickets = 0, balls = 0, best = Number(localStorage.getItem('cricket_best') || 0);
+    let runs = 0, wickets = 0, balls = 0;
+    let best = Number(localStorage.getItem('cricket3d_best') || 0);
     let state = 'menu'; // menu, wait, bowling, hit, over
-    let batSwing = 0; // 0 to 1
-    let swingActive = false;
+    let swingAnim = 0;
+    let swinging = false;
     let toastTimer = null;
+
+    let ballVel = new THREE.Vector3();
+    let ballSpeed = 0.35;
+    let ballType = 'FAST';
+    let targetX = 0;
+    let bounced = false;
 
     bestEl.textContent = best;
 
-    const ball = {
-      x: 0, y: 0, z: 0,
-      vx: 0, vy: 0, vz: 0,
-      speed: 0, targetX: 0,
-      bounced: false,
-      type: 'MEDIUM',
-      active: false
-    };
-
     const deliveries = [
-      { name: 'FAST', minS: 0.017, maxS: 0.021 },
-      { name: 'MEDIUM', minS: 0.013, maxS: 0.016 },
-      { name: 'SPIN', minS: 0.010, maxS: 0.013 },
-      { name: 'BOUNCER', minS: 0.015, maxS: 0.018 }
+      { name: 'FAST', minS: 0.42, maxS: 0.50 },
+      { name: 'MEDIUM', minS: 0.32, maxS: 0.39 },
+      { name: 'SPIN', minS: 0.24, maxS: 0.30 },
+      { name: 'BOUNCER', minS: 0.36, maxS: 0.43 }
     ];
 
     function showToast(text, color = '#ffd166') {
@@ -231,12 +332,10 @@
     function updateHUD() {
       runsEl.textContent = runs;
       wicketsEl.textContent = wickets;
-      const ov = Math.floor(balls / 6);
-      const b = balls % 6;
-      oversEl.textContent = `${ov}.${b}`;
+      oversEl.textContent = `${Math.floor(balls / 6)}.${balls % 6}`;
       if (runs > best) {
         best = runs;
-        localStorage.setItem('cricket_best', best);
+        localStorage.setItem('cricket3d_best', best);
         bestEl.textContent = best;
       }
     }
@@ -252,7 +351,9 @@
 
     function scheduleBall(delay = 1100) {
       if (balls >= MAX_BALLS || wickets >= MAX_WICKETS) {
-        endMatch();
+        state = 'over';
+        finalSummary.textContent = `Aapka score: ${runs}/${wickets} (${Math.floor(balls/6)}.${balls%6} overs). Best score: ${best}.`;
+        endScreen.classList.remove('hidden');
         return;
       }
       ballTypeEl.textContent = 'BOWLER READY...';
@@ -264,79 +365,62 @@
 
     function launchBall() {
       const d = deliveries[Math.floor(Math.random() * deliveries.length)];
-      ball.type = d.name;
-      ball.speed = d.minS + Math.random() * (d.maxS - d.minS);
-      ball.z = 0; // 0 = bowler, 1 = batsman
-      ball.x = (Math.random() - 0.5) * 30;
-      ball.targetX = (Math.random() - 0.5) * 55;
-      ball.y = 0;
-      ball.vx = 0;
-      ball.vy = 0;
-      ball.vz = 0;
-      ball.bounced = false;
-      ball.active = true;
+      ballType = d.name;
+      ballSpeed = d.minS + Math.random() * (d.maxS - d.minS);
+      targetX = (Math.random() - 0.5) * 1.1;
+      bounced = false;
+      ballMesh.position.set((Math.random() - 0.5) * 0.6, 1.8, -10.5);
+      ballVel.set((targetX - ballMesh.position.x) / 40, -0.05, ballSpeed);
       state = 'bowling';
-      ballTypeEl.textContent = d.name;
+      ballTypeEl.textContent = ballType;
       playTone(220, 'sine', 0.08, 0.08);
     }
 
     function swing() {
       if (state !== 'bowling' && state !== 'wait') return;
-      if (swingActive) return;
-      swingActive = true;
-      batSwing = 1;
-      playTone(180, 'triangle', 0.1, 0.12);
+      if (swinging) return;
+      swinging = true;
+      swingAnim = 1;
+      playTone(190, 'triangle', 0.1, 0.12);
 
-      if (state === 'bowling' && ball.active) {
-        const diff = Math.abs(ball.z - 0.90);
-        if (diff < 0.16) {
-          // Ball hit!
+      if (state === 'bowling') {
+        const dist = Math.abs(ballMesh.position.z - 7.6);
+        if (dist < 2.2) {
           state = 'hit';
           balls++;
           let score = 0;
-          if (diff < 0.045) {
+          if (dist < 0.65) {
             score = 6;
             showToast('SIX! 6️⃣', '#ffd166');
-            playTone(520, 'sawtooth', 0.25, 0.15);
-            ball.vx = (ball.targetX > 0 ? 1 : -1) * (4 + Math.random() * 5);
-            ball.vy = -12;
-          } else if (diff < 0.085) {
+            playTone(540, 'sawtooth', 0.25, 0.15);
+            ballVel.set((Math.random() - 0.5) * 0.7, 0.42, -0.95);
+          } else if (dist < 1.15) {
             score = 4;
             showToast('FOUR! 4️⃣', '#70e000');
             playTone(440, 'triangle', 0.2, 0.15);
-            ball.vx = (Math.random() - 0.5) * 10;
-            ball.vy = -9;
-          } else if (diff < 0.125) {
+            ballVel.set((Math.random() - 0.5) * 0.65, 0.22, -0.8);
+          } else if (dist < 1.65) {
             score = 2;
             showToast('2 RUNS', '#90e0ef');
             playTone(340, 'sine', 0.15, 0.12);
-            ball.vx = (Math.random() - 0.5) * 8;
-            ball.vy = -6;
+            ballVel.set((Math.random() - 0.5) * 0.5, 0.16, -0.5);
           } else {
             score = 1;
             showToast('1 RUN', '#e0fbfc');
             playTone(300, 'sine', 0.12, 0.1);
-            ball.vx = (Math.random() - 0.5) * 6;
-            ball.vy = -4.5;
+            ballVel.set((Math.random() - 0.5) * 0.35, 0.12, -0.35);
           }
           runs += score;
           updateHUD();
-          scheduleBall(1200);
+          scheduleBall(1300);
         }
       }
     }
 
-    function endMatch() {
-      state = 'over';
-      ball.active = false;
-      finalSummary.textContent = `Aapka score: ${runs}/${wickets} (${Math.floor(balls/6)}.${balls%6} overs). Best score: ${best}.`;
-      endScreen.classList.remove('hidden');
-    }
-
-    // Inputs
+    // Event Listeners
     document.getElementById('startBtn').addEventListener('click', (e) => { e.stopPropagation(); resetGame(); });
     document.getElementById('restartBtn').addEventListener('click', (e) => { e.stopPropagation(); resetGame(); });
-    wrap.addEventListener('pointerdown', (e) => {
+    window.addEventListener('pointerdown', (e) => {
       if (e.target.tagName === 'BUTTON') return;
       swing();
     });
@@ -347,169 +431,64 @@
         else swing();
       }
     });
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
 
-    function drawPitch() {
-      // Grass stripes
-      ctx.fillStyle = '#2d6a4f';
-      ctx.fillRect(0, 0, W, H);
-      for (let i = 0; i < 10; i++) {
-        ctx.fillStyle = i % 2 === 0 ? '#2d6a4f' : '#40916c';
-        ctx.fillRect(0, (H / 10) * i, W, H / 10);
-      }
+    // Main 3D Animation Loop
+    function animate() {
+      requestAnimationFrame(animate);
 
-      // Perspective pitch
-      const topY = H * 0.22;
-      const botY = H * 0.90;
-      const topW = W * 0.16;
-      const botW = W * 0.52;
-
-      ctx.fillStyle = '#d4a373';
-      ctx.beginPath();
-      ctx.moveTo(W/2 - topW/2, topY);
-      ctx.lineTo(W/2 + topW/2, topY);
-      ctx.lineTo(W/2 + botW/2, botY);
-      ctx.lineTo(W/2 - botW/2, botY);
-      ctx.closePath();
-      ctx.fill();
-
-      // Crease lines
-      ctx.strokeStyle = 'rgba(255,255,255,0.85)';
-      ctx.lineWidth = 3;
-      ctx.beginPath();
-      ctx.moveTo(W/2 - botW*0.45, H * 0.80);
-      ctx.lineTo(W/2 + botW*0.45, H * 0.80);
-      ctx.stroke();
-
-      // Timing Zone Ring (Yellow target)
-      ctx.strokeStyle = 'rgba(255, 209, 102, 0.85)';
-      ctx.lineWidth = 3;
-      ctx.beginPath();
-      ctx.ellipse(W/2, H * 0.77, 46, 16, 0, 0, Math.PI * 2);
-      ctx.stroke();
-
-      // Far Stumps
-      drawStumps(W/2, topY + 6, 0.55);
-      // Near Stumps
-      drawStumps(W/2, botY - 8, 1.0);
-    }
-
-    function drawStumps(cx, cy, s) {
-      ctx.fillStyle = '#f8f9fa';
-      const gap = 12 * s;
-      const h = 48 * s;
-      for (let i = -1; i <= 1; i++) {
-        ctx.fillRect(cx + i * gap - 2.5 * s, cy - h, 5 * s, h);
-      }
-      ctx.fillStyle = '#e63946';
-      ctx.fillRect(cx - gap, cy - h - 3 * s, gap * 2, 4 * s);
-    }
-
-    function drawBatsman() {
-      const bx = W/2 - 36;
-      const by = H * 0.76;
-
-      // Shadow
-      ctx.fillStyle = 'rgba(0,0,0,0.25)';
-      ctx.beginPath();
-      ctx.ellipse(bx, by + 40, 26, 8, 0, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Body
-      ctx.fillStyle = '#0077b6';
-      ctx.fillRect(bx - 12, by - 10, 24, 38);
-      // Head
-      ctx.fillStyle = '#f4a261';
-      ctx.beginPath();
-      ctx.arc(bx, by - 22, 12, 0, Math.PI * 2);
-      ctx.fill();
-      // Helmet
-      ctx.fillStyle = '#023e8a';
-      ctx.beginPath();
-      ctx.arc(bx, by - 24, 13, Math.PI, 0);
-      ctx.fill();
-
-      // Bat
-      ctx.save();
-      ctx.translate(bx + 10, by + 10);
-      const angle = swingActive ? -1.4 + (1 - batSwing) * 2.2 : 0.35;
-      ctx.rotate(angle);
-      ctx.fillStyle = '#e9c46a';
-      ctx.fillRect(-5, 0, 12, 54);
-      ctx.fillStyle = '#264653';
-      ctx.fillRect(-2, -16, 6, 18);
-      ctx.restore();
-    }
-
-    function loop() {
-      ctx.clearRect(0, 0, W, H);
-      drawPitch();
-
-      // Update Bat Swing
-      if (swingActive) {
-        batSwing -= 0.08;
-        if (batSwing <= 0) {
-          batSwing = 0;
-          swingActive = false;
+      // Bat Swing Animation
+      if (swinging) {
+        swingAnim -= 0.08;
+        batPivot.rotation.x = -Math.sin(swingAnim * Math.PI) * 1.6;
+        if (swingAnim <= 0) {
+          swinging = false;
+          batPivot.rotation.x = 0;
         }
       }
 
-      // Update Ball
-      if (state === 'bowling' && ball.active) {
-        ball.z += ball.speed;
-        const t = ball.z;
-        const topY = H * 0.24;
-        const botY = H * 0.86;
-        const currX = W/2 + ball.x + (ball.targetX - ball.x) * t;
-        const currY = topY + (botY - topY) * t;
-        const bounce = t > 0.65 ? Math.sin((t - 0.65) / 0.35 * Math.PI) * (ball.type === 'BOUNCER' ? 35 : 18) : 0;
+      // Ball Physics
+      if (state === 'bowling') {
+        ballMesh.position.add(ballVel);
+        if (ballMesh.position.y <= 0.22 && !bounced) {
+          bounced = true;
+          ballMesh.position.y = 0.22;
+          ballVel.y = ballType === 'BOUNCER' ? 0.19 : 0.11;
+          playTone(150, 'sine', 0.06, 0.08);
+        } else {
+          ballVel.y -= 0.008;
+        }
 
-        const r = 4 + t * 10;
-        ctx.fillStyle = '#e63946';
-        ctx.beginPath();
-        ctx.arc(currX, currY - bounce, r, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.strokeStyle = '#fff';
-        ctx.lineWidth = 1.5;
-        ctx.stroke();
-
-        // Missed ball -> Wicket or Dot
-        if (ball.z >= 1.05) {
-          ball.active = false;
+        if (ballMesh.position.z > 9.4) {
           balls++;
-          if (Math.abs(ball.targetX) < 30) {
+          if (Math.abs(ballMesh.position.x) < 0.65) {
             wickets++;
             showToast('OUT! WICKET ❌', '#ff4d6d');
             playTone(120, 'sawtooth', 0.35, 0.2);
           } else {
             showToast('DOT BALL', '#adb5bd');
-            playTone(160, 'sine', 0.12, 0.08);
           }
           updateHUD();
           state = 'wait';
           scheduleBall(1100);
         }
-      } else if (state === 'hit' && ball.active) {
-        ball.targetX += ball.vx;
-        ball.y += ball.vy;
-        const cx = W/2 + ball.targetX;
-        const cy = H * 0.76 + ball.y;
-
-        ctx.fillStyle = '#e63946';
-        ctx.beginPath();
-        ctx.arc(cx, cy, 10, 0, Math.PI * 2);
-        ctx.fill();
-
-        if (cy < -30 || cx < -30 || cx > W + 30) {
-          ball.active = false;
-          state = 'wait';
+      } else if (state === 'hit') {
+        ballMesh.position.add(ballVel);
+        ballVel.y -= 0.01;
+        if (ballMesh.position.y < 0.18) {
+          ballMesh.position.y = 0.18;
+          ballVel.y *= -0.4;
         }
       }
 
-      drawBatsman();
-      requestAnimationFrame(loop);
+      renderer.render(scene, camera);
     }
 
-    loop();
+    animate();
   </script>
 </body>
 </html>
