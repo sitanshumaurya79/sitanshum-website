@@ -1,60 +1,641 @@
-# Asset attribution
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>3D Cricket Master</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+    body { overflow: hidden; background: #071324; font-family: system-ui, -apple-system, sans-serif; }
+    canvas { display: block; }
 
-Every non-code asset in this repository (fonts, icons, images, example documents) is listed here with its author, source and licence. `cargo xtask assets` (part of `cargo xtask ci`) fails if an asset file is missing from this table.
+    #hud {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 20px;
+      background: rgba(10, 20, 38, 0.85);
+      color: #fff;
+      padding: 12px 24px;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      backdrop-filter: blur(8px);
+      font-size: 16px;
+      font-weight: 700;
+      z-index: 10;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+    }
+    #hud span { color: #ffd166; }
 
-**Policy (mandatory):** WordCraft contains **no Microsoft, Adobe, Avid or Autodesk iconography, images, templates, themes, clip art, fonts or other assets**. Every asset is original work by WordCraft contributors or third-party material under an open licence (OSI open source, public domain / CC0, or a Creative Commons licence that allows redistribution). Screenshots of other vendors' software are never committed. New font files go to [storytold/craft-fonts](https://github.com/storytold/craft-fonts), not this repo. The one exception is the ArtCraft brand files in `docs/brand/`: ArtCraft trademarks, not open source, used under `docs/brand/LICENSE-brand.txt`.
+    #message {
+      position: fixed;
+      top: 90px;
+      left: 50%;
+      transform: translateX(-50%);
+      color: #ffd166;
+      font-size: 36px;
+      font-weight: 900;
+      text-shadow: 0 4px 16px rgba(0, 0, 0, 0.85);
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      z-index: 10;
+      letter-spacing: 1px;
+    }
 
-Generated-in-code art is original and has no file to list: the UI icon set (`crates/ui-egui/src/icons.rs`), the sample documents and templates (`crates/engine/src/sample.rs`), the table and style previews, and theme colours (`crates/engine/src/cmd/design.rs`).
+    #controls {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 12px;
+      z-index: 10;
+    }
+    button {
+      padding: 12px 26px;
+      font-size: 16px;
+      font-weight: 800;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      background: linear-gradient(135deg, #ffd166, #f4a261);
+      color: #0b192c;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
+      transition: transform 0.1s ease;
+    }
+    button:active { transform: scale(0.95); }
+    button.secondary {
+      background: rgba(255, 255, 255, 0.16);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+    }
 
-| Asset | Author | Source | Licence | Notes |
-|---|---|---|---|---|
-| `assets/hyphenation/en-us.pat` | DesignCraft contributors (generated) | trained from the Moby list by DesignCraft's patgen | Public Domain (CC0-1.0) | Our own Liang hyphenation patterns (no TeX patterns) |
-| `assets/hyphenation/en-us.dic` | Grady Ward (Moby Hyphenator II word list); converted by DesignCraft contributors | https://www.gutenberg.org/ebooks/3204 (file `mhyph.txt`, SHA-256 `eeb30474c86b8af3469035ec1a0913e35905325ca885290db9dfed9881e230ac`), via DesignCraft | Public Domain | ~165k words with break points; drives spelling and hyphenation |
-| `assets/app-icon/wordcraft-1024.png` | WordCraft contributors | original artwork drawn in SVG (`assets/app-icon/wordcraft.svg`), rendered by `packaging/icons.sh` | MIT OR Apache-2.0 | Placeholder app icon until the WordCraft mascot drawing lands |
-| `assets/app-icon/wordcraft-macos-512.png` | WordCraft contributors | original artwork drawn in SVG (`assets/app-icon/wordcraft.svg`), rendered by `packaging/icons.sh` | MIT OR Apache-2.0 | Placeholder app icon until the WordCraft mascot drawing lands |
-| `assets/app-icon/wordcraft.icns` | WordCraft contributors | original artwork drawn in SVG (`assets/app-icon/wordcraft.svg`), rendered by `packaging/icons.sh` | MIT OR Apache-2.0 | Placeholder app icon until the WordCraft mascot drawing lands |
-| `assets/app-icon/wordcraft.ico` | WordCraft contributors | original artwork drawn in SVG (`assets/app-icon/wordcraft.svg`), rendered by `packaging/icons.sh` | MIT OR Apache-2.0 | Placeholder app icon until the WordCraft mascot drawing lands |
-| `assets/app-icon/wordcraft.svg` | WordCraft contributors | original artwork drawn in SVG (`assets/app-icon/wordcraft.svg`), rendered by `packaging/icons.sh` | MIT OR Apache-2.0 | Placeholder app icon until the WordCraft mascot drawing lands |
-| `assets/app-icon/hicolor/16x16/apps/ai.storyteller.wordcraft.png` | WordCraft contributors | original artwork drawn in SVG (`assets/app-icon/wordcraft.svg`), rendered by `packaging/icons.sh` | MIT OR Apache-2.0 | Placeholder app icon until the WordCraft mascot drawing lands |
-| `assets/app-icon/hicolor/64x64/apps/ai.storyteller.wordcraft.png` | WordCraft contributors | original artwork drawn in SVG (`assets/app-icon/wordcraft.svg`), rendered by `packaging/icons.sh` | MIT OR Apache-2.0 | Placeholder app icon until the WordCraft mascot drawing lands |
-| `assets/app-icon/hicolor/32x32/apps/ai.storyteller.wordcraft.png` | WordCraft contributors | original artwork drawn in SVG (`assets/app-icon/wordcraft.svg`), rendered by `packaging/icons.sh` | MIT OR Apache-2.0 | Placeholder app icon until the WordCraft mascot drawing lands |
-| `assets/app-icon/hicolor/24x24/apps/ai.storyteller.wordcraft.png` | WordCraft contributors | original artwork drawn in SVG (`assets/app-icon/wordcraft.svg`), rendered by `packaging/icons.sh` | MIT OR Apache-2.0 | Placeholder app icon until the WordCraft mascot drawing lands |
-| `assets/app-icon/hicolor/128x128/apps/ai.storyteller.wordcraft.png` | WordCraft contributors | original artwork drawn in SVG (`assets/app-icon/wordcraft.svg`), rendered by `packaging/icons.sh` | MIT OR Apache-2.0 | Placeholder app icon until the WordCraft mascot drawing lands |
-| `assets/app-icon/hicolor/256x256/apps/ai.storyteller.wordcraft.png` | WordCraft contributors | original artwork drawn in SVG (`assets/app-icon/wordcraft.svg`), rendered by `packaging/icons.sh` | MIT OR Apache-2.0 | Placeholder app icon until the WordCraft mascot drawing lands |
-| `assets/app-icon/hicolor/scalable/apps/ai.storyteller.wordcraft.svg` | WordCraft contributors | original artwork drawn in SVG (`assets/app-icon/wordcraft.svg`), rendered by `packaging/icons.sh` | MIT OR Apache-2.0 | Placeholder app icon until the WordCraft mascot drawing lands |
-| `assets/app-icon/hicolor/48x48/apps/ai.storyteller.wordcraft.png` | WordCraft contributors | original artwork drawn in SVG (`assets/app-icon/wordcraft.svg`), rendered by `packaging/icons.sh` | MIT OR Apache-2.0 | Placeholder app icon until the WordCraft mascot drawing lands |
-| `assets/app-icon/hicolor/512x512/apps/ai.storyteller.wordcraft.png` | WordCraft contributors | original artwork drawn in SVG (`assets/app-icon/wordcraft.svg`), rendered by `packaging/icons.sh` | MIT OR Apache-2.0 | Placeholder app icon until the WordCraft mascot drawing lands |
-| `assets/fonts/Inter-Medium.ttf` | Rasmus Andersson / The Inter Project Authors | https://github.com/rsms/inter | OFL-1.1 (`assets/fonts/OFL-Inter.txt`) | Open-source typeface (Latin UI/document font, carried over from DesignCraft) |
-| `assets/fonts/Inter-Regular.ttf` | Rasmus Andersson / The Inter Project Authors | https://github.com/rsms/inter | OFL-1.1 (`assets/fonts/OFL-Inter.txt`) | Open-source typeface (Latin UI/document font, carried over from DesignCraft) |
-| `assets/fonts/Inter-SemiBold.ttf` | Rasmus Andersson / The Inter Project Authors | https://github.com/rsms/inter | OFL-1.1 (`assets/fonts/OFL-Inter.txt`) | Open-source typeface (Latin UI/document font, carried over from DesignCraft) |
-| `assets/fonts/JetBrainsMono-Regular.ttf` | The JetBrains Mono Project Authors | https://github.com/JetBrains/JetBrainsMono | OFL-1.1 (`assets/fonts/OFL-JetBrainsMono.txt`) | Open-source typeface (Latin UI/document font, carried over from DesignCraft) |
-| `assets/fonts/OFL-Inter.txt` | (licence text) | upstream project | — |  |
-| `assets/fonts/OFL-JetBrainsMono.txt` | (licence text) | upstream project | — |  |
-| `assets/fonts/OFL-SourceSans3.txt` | (licence text) | upstream project | — |  |
-| `assets/fonts/OFL-SourceSerif4.txt` | (licence text) | upstream project | — |  |
-| `assets/fonts/SourceSans3-Bold.ttf` | Paul D. Hunt / Frank Grießhammer, Adobe (released as open source) | https://github.com/adobe-fonts/source-sans · https://github.com/adobe-fonts/source-serif | OFL-1.1 (`assets/fonts/OFL-SourceSans3.txt`, `OFL-SourceSerif4.txt`) | Open-source typeface (Latin UI/document font, carried over from DesignCraft) |
-| `assets/fonts/SourceSans3-It.ttf` | Paul D. Hunt / Frank Grießhammer, Adobe (released as open source) | https://github.com/adobe-fonts/source-sans · https://github.com/adobe-fonts/source-serif | OFL-1.1 (`assets/fonts/OFL-SourceSans3.txt`, `OFL-SourceSerif4.txt`) | Open-source typeface (Latin UI/document font, carried over from DesignCraft) |
-| `assets/fonts/SourceSans3-Regular.ttf` | Paul D. Hunt / Frank Grießhammer, Adobe (released as open source) | https://github.com/adobe-fonts/source-sans · https://github.com/adobe-fonts/source-serif | OFL-1.1 (`assets/fonts/OFL-SourceSans3.txt`, `OFL-SourceSerif4.txt`) | Open-source typeface (Latin UI/document font, carried over from DesignCraft) |
-| `assets/fonts/SourceSans3-Semibold.ttf` | Paul D. Hunt / Frank Grießhammer, Adobe (released as open source) | https://github.com/adobe-fonts/source-sans · https://github.com/adobe-fonts/source-serif | OFL-1.1 (`assets/fonts/OFL-SourceSans3.txt`, `OFL-SourceSerif4.txt`) | Open-source typeface (Latin UI/document font, carried over from DesignCraft) |
-| `assets/fonts/SourceSerif4-Bold.ttf` | Paul D. Hunt / Frank Grießhammer, Adobe (released as open source) | https://github.com/adobe-fonts/source-sans · https://github.com/adobe-fonts/source-serif | OFL-1.1 (`assets/fonts/OFL-SourceSans3.txt`, `OFL-SourceSerif4.txt`) | Open-source typeface (Latin UI/document font, carried over from DesignCraft) |
-| `assets/fonts/SourceSerif4-BoldIt.ttf` | Paul D. Hunt / Frank Grießhammer, Adobe (released as open source) | https://github.com/adobe-fonts/source-sans · https://github.com/adobe-fonts/source-serif | OFL-1.1 (`assets/fonts/OFL-SourceSans3.txt`, `OFL-SourceSerif4.txt`) | Open-source typeface (Latin UI/document font, carried over from DesignCraft) |
-| `assets/fonts/SourceSerif4-It.ttf` | Paul D. Hunt / Frank Grießhammer, Adobe (released as open source) | https://github.com/adobe-fonts/source-sans · https://github.com/adobe-fonts/source-serif | OFL-1.1 (`assets/fonts/OFL-SourceSans3.txt`, `OFL-SourceSerif4.txt`) | Open-source typeface (Latin UI/document font, carried over from DesignCraft) |
-| `assets/fonts/SourceSerif4-Regular.ttf` | Paul D. Hunt / Frank Grießhammer, Adobe (released as open source) | https://github.com/adobe-fonts/source-sans · https://github.com/adobe-fonts/source-serif | OFL-1.1 (`assets/fonts/OFL-SourceSans3.txt`, `OFL-SourceSerif4.txt`) | Open-source typeface (Latin UI/document font, carried over from DesignCraft) |
-| `assets/fonts/SourceSerif4-Semibold.ttf` | Paul D. Hunt / Frank Grießhammer, Adobe (released as open source) | https://github.com/adobe-fonts/source-sans · https://github.com/adobe-fonts/source-serif | OFL-1.1 (`assets/fonts/OFL-SourceSans3.txt`, `OFL-SourceSerif4.txt`) | Open-source typeface (Latin UI/document font, carried over from DesignCraft) |
-| `docs/images/review.png` | WordCraft contributors | screenshot of WordCraft itself (sample document written for WordCraft, rendered by `ui_shot`) | MIT OR Apache-2.0 | Original; no Microsoft UI or assets |
-| `docs/images/references.png` | WordCraft contributors | screenshot of WordCraft itself (sample document written for WordCraft, rendered by `ui_shot`) | MIT OR Apache-2.0 | Original; no Microsoft UI or assets |
-| `docs/images/hero.png` | WordCraft contributors | screenshot of WordCraft itself (sample document written for WordCraft, rendered by `ui_shot`) | MIT OR Apache-2.0 | Original; no Microsoft UI or assets |
-| `docs/images/design.png` | WordCraft contributors | screenshot of WordCraft itself (sample document written for WordCraft, rendered by `ui_shot`) | MIT OR Apache-2.0 | Original; no Microsoft UI or assets |
-| `docs/images/dark.png` | WordCraft contributors | screenshot of WordCraft itself (sample document written for WordCraft, rendered by `ui_shot`) | MIT OR Apache-2.0 | Original; no Microsoft UI or assets |
-| `docs/images/backstage.png` | WordCraft contributors | screenshot of WordCraft itself (sample document written for WordCraft, rendered by `ui_shot`) | MIT OR Apache-2.0 | Original; no Microsoft UI or assets |
-| `docs/images/layout.png` | WordCraft contributors | screenshot of WordCraft itself (sample document written for WordCraft, rendered by `ui_shot`) | MIT OR Apache-2.0 | Original; no Microsoft UI or assets |
-| `docs/brand/LICENSE-brand.txt` | ArtCraft Team | craftrules `assets/brand/` | ArtCraft trademark, `docs/brand/LICENSE-brand.txt` | Not open source; usable unmodified only |
-| `docs/brand/artcraft-logo-white.png` | ArtCraft Team | craftrules `assets/brand/` | ArtCraft trademark, `docs/brand/LICENSE-brand.txt` | Not open source; usable unmodified only |
-| `docs/brand/artcraft-logo-white.svg` | ArtCraft Team | craftrules `assets/brand/` | ArtCraft trademark, `docs/brand/LICENSE-brand.txt` | Not open source; usable unmodified only |
-| `docs/brand/artcraft-logo.png` | ArtCraft Team | craftrules `assets/brand/` | ArtCraft trademark, `docs/brand/LICENSE-brand.txt` | Not open source; usable unmodified only |
-| `docs/brand/artcraft-logo.svg` | ArtCraft Team | craftrules `assets/brand/` | ArtCraft trademark, `docs/brand/LICENSE-brand.txt` | Not open source; usable unmodified only |
-| `docs/brand/artcraft-mark-black.png` | ArtCraft Team | craftrules `assets/brand/` | ArtCraft trademark, `docs/brand/LICENSE-brand.txt` | Not open source; usable unmodified only |
-| `docs/brand/artcraft-mark-black.svg` | ArtCraft Team | craftrules `assets/brand/` | ArtCraft trademark, `docs/brand/LICENSE-brand.txt` | Not open source; usable unmodified only |
-| `docs/brand/artcraft-mark.png` | ArtCraft Team | craftrules `assets/brand/` | ArtCraft trademark, `docs/brand/LICENSE-brand.txt` | Not open source; usable unmodified only |
-| `docs/brand/artcraft-mark.svg` | ArtCraft Team | craftrules `assets/brand/` | ArtCraft trademark, `docs/brand/LICENSE-brand.txt` | Not open source; usable unmodified only |
-| craft-fonts (optional build input, not files in this repo): BIZ UDPGothic, BIZ UDMincho, Shippori Mincho | see https://github.com/storytold/craft-fonts/blob/main/ATTRIBUTION.md | embedded only when built with `CRAFT_FONTS_DIR` (all official releases) | OFL-1.1 | Japanese UI and document fallback |
+    #hint {
+      position: fixed;
+      bottom: 78px;
+      left: 50%;
+      transform: translateX(-50%);
+      color: rgba(255, 255, 255, 0.7);
+      font-size: 13px;
+      z-index: 10;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="hud">
+    <div>RUNS: <span id="score">0</span>/<span id="wickets">0</span></div>
+    <div>OVERS: <span id="overs">0.0</span>/2.0</div>
+    <div>LAST: <span id="lastBall">-</span></div>
+  </div>
+
+  <div id="message">SIX!</div>
+  <div id="hint">A/D or Left/Right to Move | Space or Tap to Swing</div>
+
+  <div id="controls">
+    <button id="swingBtn">SWING (Space)</button>
+    <button id="soundBtn" class="secondary">🔊 Sound: ON</button>
+    <button id="restartBtn" class="secondary">Restart</button>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script>
+    // ---------- Web Audio Sound Engine ----------
+    let audioCtx = null;
+    let soundEnabled = true;
+
+    function initAudio() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+    }
+
+    function playBatHit(strength = 1) {
+      if (!soundEnabled) return;
+      initAudio();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(220 + strength * 120, audioCtx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(70, audioCtx.currentTime + 0.09);
+
+      gain.gain.setValueAtTime(0.35, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.1);
+
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + 0.11);
+    }
+
+    function playCrowdCheer(duration = 1.2) {
+      if (!soundEnabled) return;
+      initAudio();
+      const bufferSize = audioCtx.sampleRate * duration;
+      const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < bufferSize; i++) {
+        data[i] = (Math.random() * 2 - 1) * 0.25;
+      }
+
+      const noise = audioCtx.createBufferSource();
+      noise.buffer = buffer;
+
+      const filter = audioCtx.createBiquadFilter();
+      filter.type = 'bandpass';
+      filter.frequency.setValueAtTime(900, audioCtx.currentTime);
+      filter.Q.setValueAtTime(0.8, audioCtx.currentTime);
+
+      const gain = audioCtx.createGain();
+      gain.gain.setValueAtTime(0.01, audioCtx.currentTime);
+      gain.gain.linearRampToValueAtTime(0.28, audioCtx.currentTime + 0.15);
+      gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + duration);
+
+      noise.connect(filter);
+      filter.connect(gain);
+      gain.connect(audioCtx.destination);
+      noise.start();
+    }
+
+    function playWicketSound() {
+      if (!soundEnabled) return;
+      initAudio();
+      [400, 310, 220].forEach((freq, idx) => {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'square';
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime + idx * 0.06);
+        gain.gain.setValueAtTime(0.18, audioCtx.currentTime + idx * 0.06);
+        gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + idx * 0.06 + 0.12);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(audioCtx.currentTime + idx * 0.06);
+        osc.stop(audioCtx.currentTime + idx * 0.06 + 0.14);
+      });
+    }
+
+    // ---------- Scene & Renderer ----------
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x0a1c36);
+    scene.fog = new THREE.Fog(0x0a1c36, 55, 160);
+
+    const camera = new THREE.PerspectiveCamera(58, window.innerWidth / window.innerHeight, 0.1, 220);
+    const defaultCamPos = new THREE.Vector3(0, 4.4, 11.4);
+    camera.position.copy(defaultCamPos);
+    camera.lookAt(0, 1.5, -10);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    document.body.appendChild(renderer.domElement);
+
+    // ---------- Lighting ----------
+    const ambient = new THREE.AmbientLight(0xbcd4f5, 0.5);
+    scene.add(ambient);
+
+    const sunLight = new THREE.DirectionalLight(0xffffff, 0.9);
+    sunLight.position.set(20, 35, 20);
+    sunLight.castShadow = true;
+    sunLight.shadow.mapSize.width = 1024;
+    sunLight.shadow.mapSize.height = 1024;
+    sunLight.shadow.camera.near = 5;
+    sunLight.shadow.camera.far = 90;
+    sunLight.shadow.camera.left = -30;
+    sunLight.shadow.camera.right = 30;
+    sunLight.shadow.camera.top = 30;
+    sunLight.shadow.camera.bottom = -30;
+    scene.add(sunLight);
+
+    // ---------- Stadium Field & Boundary ----------
+    const field = new THREE.Mesh(
+      new THREE.CircleGeometry(68, 64),
+      new THREE.MeshStandardMaterial({ color: 0x266343, roughness: 0.9 })
+    );
+    field.rotation.x = -Math.PI / 2;
+    field.receiveShadow = true;
+    scene.add(field);
+
+    // 30-yard circle
+    const innerRing = new THREE.Mesh(
+      new THREE.RingGeometry(24, 24.18, 64),
+      new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide, transparent: true, opacity: 0.45 })
+    );
+    innerRing.rotation.x = -Math.PI / 2;
+    innerRing.position.y = 0.015;
+    scene.add(innerRing);
+
+    // Boundary Rope
+    const boundary = new THREE.Mesh(
+      new THREE.RingGeometry(52, 52.45, 64),
+      new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide })
+    );
+    boundary.rotation.x = -Math.PI / 2;
+    boundary.position.y = 0.02;
+    scene.add(boundary);
+
+    // Stadium Stands (Simple Bowl + Crowd Dots)
+    const standMat = new THREE.MeshStandardMaterial({ color: 0x1d3557, roughness: 0.8, side: THREE.DoubleSide });
+    const stands = new THREE.Mesh(new THREE.CylinderGeometry(72, 56, 12, 48, 1, true), standMat);
+    stands.position.y = 5.5;
+    scene.add(stands);
+
+    // Stadium Floodlights
+    function createFloodlight(angle) {
+      const r = 62;
+      const x = Math.cos(angle) * r;
+      const z = Math.sin(angle) * r;
+
+      const pole = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.45, 0.7, 28, 8),
+        new THREE.MeshStandardMaterial({ color: 0x8d99ae })
+      );
+      pole.position.set(x, 14, z);
+      scene.add(pole);
+
+      const panel = new THREE.Mesh(
+        new THREE.BoxGeometry(6, 2.5, 0.6),
+        new THREE.MeshBasicMaterial({ color: 0xfff3b0 })
+      );
+      panel.position.set(x, 28, z);
+      panel.lookAt(0, 0, 0);
+      scene.add(panel);
+
+      const light = new THREE.PointLight(0xfff1d0, 0.45, 110);
+      light.position.set(x * 0.9, 26, z * 0.9);
+      scene.add(light);
+    }
+    [0.6, 2.5, 3.8, 5.7].forEach(createFloodlight);
+
+    // ---------- Pitch & Crease ----------
+    const pitch = new THREE.Mesh(
+      new THREE.PlaneGeometry(3.2, 22),
+      new THREE.MeshStandardMaterial({ color: 0xd9b98b, roughness: 0.95 })
+    );
+    pitch.rotation.x = -Math.PI / 2;
+    pitch.position.set(0, 0.01, -2);
+    pitch.receiveShadow = true;
+    scene.add(pitch);
+
+    function addLine(z) {
+      const line = new THREE.Mesh(
+        new THREE.PlaneGeometry(3.6, 0.08),
+        new THREE.MeshBasicMaterial({ color: 0xffffff })
+      );
+      line.rotation.x = -Math.PI / 2;
+      line.position.set(0, 0.02, z);
+      scene.add(line);
+    }
+    addLine(6.8);
+    addLine(-10.8);
+    // ---------- Stumps ----------
+    function createStumps(zPos) {
+      const group = new THREE.Group();
+      const stumpMat = new THREE.MeshStandardMaterial({ color: 0xf4a261 });
+      for (let i = -1; i <= 1; i++) {
+        const stump = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 1.1, 8), stumpMat);
+        stump.position.set(i * 0.18, 0.55, 0);
+        stump.castShadow = true;
+        group.add(stump);
+      }
+      const bail = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.42, 8), stumpMat);
+      bail.rotation.z = Math.PI / 2;
+      bail.position.set(0, 1.12, 0);
+      group.add(bail);
+
+      group.position.set(0, 0, zPos);
+      scene.add(group);
+      return group;
+    }
+    const batsmanStumps = createStumps(7.6);
+    const bowlerStumps = createStumps(-11.6);
+
+    // ---------- Batsman & Bat ----------
+    const batsmanGroup = new THREE.Group();
+    const batsmanBody = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.35, 0.4, 1.5, 12),
+      new THREE.MeshStandardMaterial({ color: 0x0077b6 })
+    );
+    batsmanBody.position.y = 1.05;
+    batsmanBody.castShadow = true;
+    batsmanGroup.add(batsmanBody);
+
+    const batsmanHead = new THREE.Mesh(
+      new THREE.SphereGeometry(0.28, 16, 16),
+      new THREE.MeshStandardMaterial({ color: 0x023e8a })
+    );
+    batsmanHead.position.y = 2.05;
+    batsmanHead.castShadow = true;
+    batsmanGroup.add(batsmanHead);
+
+    const batPivot = new THREE.Group();
+    batPivot.position.set(0.45, 1.15, -0.2);
+
+    const batHandle = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.04, 0.04, 0.5, 8),
+      new THREE.MeshStandardMaterial({ color: 0x222222 })
+    );
+    batHandle.position.y = -0.2;
+    batPivot.add(batHandle);
+
+    const batBlade = new THREE.Mesh(
+      new THREE.BoxGeometry(0.18, 0.92, 0.08),
+      new THREE.MeshStandardMaterial({ color: 0xe9c46a })
+    );
+    batBlade.position.y = -0.8;
+    batBlade.castShadow = true;
+    batPivot.add(batBlade);
+
+    batsmanGroup.add(batPivot);
+    batsmanGroup.position.set(-0.55, 0, 6.2);
+    scene.add(batsmanGroup);
+
+    // ---------- Bowler ----------
+    const bowlerGroup = new THREE.Group();
+    const bowlerBody = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.33, 0.38, 1.45, 12),
+      new THREE.MeshStandardMaterial({ color: 0xe63946 })
+    );
+    bowlerBody.position.y = 1.0;
+    bowlerBody.castShadow = true;
+    bowlerGroup.add(bowlerBody);
+
+    const bowlerHead = new THREE.Mesh(
+      new THREE.SphereGeometry(0.26, 16, 16),
+      new THREE.MeshStandardMaterial({ color: 0xf1faee })
+    );
+    bowlerHead.position.y = 1.98;
+    bowlerHead.castShadow = true;
+    bowlerGroup.add(bowlerHead);
+
+    const bowlingArmPivot = new THREE.Group();
+    bowlingArmPivot.position.set(-0.42, 1.55, 0);
+    const bowlingArm = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.08, 0.07, 0.85, 8),
+      new THREE.MeshStandardMaterial({ color: 0xe63946 })
+    );
+    bowlingArm.position.y = -0.35;
+    bowlingArmPivot.add(bowlingArm);
+    bowlerGroup.add(bowlingArmPivot);
+
+    bowlerGroup.position.set(0.3, 0, -19);
+    scene.add(bowlerGroup);
+
+    // ---------- Cricket Ball ----------
+    const ball = new THREE.Mesh(
+      new THREE.SphereGeometry(0.12, 16, 16),
+      new THREE.MeshStandardMaterial({ color: 0xd62828, roughness: 0.25 })
+    );
+    ball.castShadow = true;
+    scene.add(ball);
+
+    // ---------- Game State ----------
+    let score = 0;
+    let wickets = 0;
+    let ballsBowled = 0;
+    const maxBalls = 12; // 2 Overs
+    let isGameOver = false;
+
+    let ballState = 'RUNUP'; // RUNUP, BOWLING, HIT, DEAD
+    let ballVel = new THREE.Vector3();
+    let swingTimer = 0;
+    let messageTimer = 0;
+    let nextBallTimer = 1.0;
+    let runupProgress = 0;
+
+    // UI Elements
+    const scoreEl = document.getElementById('score');
+    const wicketsEl = document.getElementById('wickets');
+    const oversEl = document.getElementById('overs');
+    const lastBallEl = document.getElementById('lastBall');
+    const msgEl = document.getElementById('message');
+
+    function showMessage(text, color = '#ffd166') {
+      msgEl.textContent = text;
+      msgEl.style.color = color;
+      msgEl.style.opacity = '1';
+      msgEl.style.transform = 'translateX(-50%) scale(1.08)';
+      setTimeout(() => { msgEl.style.transform = 'translateX(-50%) scale(1)'; }, 120);
+      messageTimer = 1.35;
+    }
+
+    function updateHUD(lastText = null) {
+      scoreEl.textContent = score;
+      wicketsEl.textContent = wickets;
+      oversEl.textContent = `${Math.floor(ballsBowled / 6)}.${ballsBowled % 6}`;
+      if (lastText !== null) lastBallEl.textContent = lastText;
+    }
+
+    function startNextBall() {
+      if (ballsBowled >= maxBalls || wickets >= 10) {
+        isGameOver = true;
+        showMessage(`INNINGS OVER! ${score}/${wickets}`, '#ffffff');
+        return;
+      }
+      ballState = 'RUNUP';
+      runupProgress = 0;
+      bowlerGroup.position.set(0.25 + (Math.random() - 0.5) * 0.4, 0, -18.5);
+      bowlingArmPivot.rotation.x = 0;
+      ball.visible = true;
+      ball.position.set(bowlerGroup.position.x - 0.42, 1.3, bowlerGroup.position.z);
+      camera.position.lerp(defaultCamPos, 1);
+    }
+
+    function releaseBall() {
+      ballState = 'BOWLING';
+      ball.position.set(bowlerGroup.position.x - 0.42, 2.05, -11.3);
+      const targetX = (Math.random() - 0.5) * 0.85;
+      const speedZ = 16 + Math.random() * 6;
+      const timeToBatter = (6.2 - ball.position.z) / speedZ;
+
+      ballVel.set(
+        (targetX - ball.position.x) / timeToBatter,
+        1.8 + Math.random() * 1.4,
+        speedZ
+      );
+    }
+
+    function swingBat() {
+      initAudio();
+      if (isGameOver || swingTimer > 0) return;
+      swingTimer = 0.28;
+
+      if (ballState === 'BOWLING') {
+        const distZ = ball.position.z - 6.2;
+        const distX = Math.abs(ball.position.x - (batsmanGroup.position.x + 0.45));
+
+        if (distZ > -1.3 && distZ < 0.9 && distX < 1.35) {
+          ballState = 'HIT';
+          ballsBowled++;
+
+          const timing = Math.abs(distZ + 0.15);
+          let runs = 0;
+
+          if (timing < 0.22) {
+            runs = 6;
+            ballVel.set((Math.random() - 0.5) * 14, 15.5, -35);
+            playBatHit(1.5);
+            playCrowdCheer(1.6);
+            showMessage('MASSIVE SIX! (+6)', '#ffd166');
+          } else if (timing < 0.46) {
+            runs = 4;
+            ballVel.set((Math.random() - 0.5) * 18, 7.2, -29);
+            playBatHit(1.1);
+            playCrowdCheer(1.1);
+            showMessage('FOUR! (+4)', '#4cc9f0');
+          } else if (timing < 0.78) {
+            runs = 2;
+            ballVel.set((Math.random() - 0.5) * 12, 6, -15);
+            playBatHit(0.7);
+            showMessage('TWO RUNS (+2)', '#90be6d');
+          } else {
+            runs = 1;
+            ballVel.set((Math.random() - 0.5) * 8, 4, -9);
+            playBatHit(0.4);
+            showMessage('SINGLE (+1)', '#ffffff');
+          }
+
+          score += runs;
+          updateHUD(`${runs}`);
+          nextBallTimer = 1.8;
+        }
+      }
+    }
+
+    function restartGame() {
+      score = 0;
+      wickets = 0;
+      ballsBowled = 0;
+      isGameOver = false;
+      updateHUD('-');
+      msgEl.style.opacity = '0';
+      startNextBall();
+    }
+
+    // ---------- Input Listeners ----------
+    const keys = {};
+    window.addEventListener('keydown', (e) => {
+      keys[e.code] = true;
+      if (e.code === 'Space') {
+        e.preventDefault();
+        swingBat();
+      }
+    });
+    window.addEventListener('keyup', (e) => { keys[e.code] = false; });
+
+    document.getElementById('swingBtn').addEventListener('click', swingBat);
+    document.getElementById('restartBtn').addEventListener('click', restartGame);
+    document.getElementById('soundBtn').addEventListener('click', (e) => {
+      soundEnabled = !soundEnabled;
+      e.target.textContent = soundEnabled ? '🔊 Sound: ON' : '🔇 Sound: OFF';
+    });
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    // ---------- Main Loop ----------
+    const clock = new THREE.Clock();
+    startNextBall();
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const dt = Math.min(clock.getDelta(), 0.05);
+
+      // Batsman movement
+      if (keys['ArrowLeft'] || keys['KeyA']) {
+        batsmanGroup.position.x = Math.max(-1.4, batsmanGroup.position.x - 4.2 * dt);
+      }
+      if (keys['ArrowRight'] || keys['KeyD']) {
+        batsmanGroup.position.x = Math.min(0.45, batsmanGroup.position.x + 4.2 * dt);
+      }
+
+      // Bat swing animation
+      if (swingTimer > 0) {
+        swingTimer -= dt;
+        const progress = 1 - swingTimer / 0.28;
+        batPivot.rotation.x = Math.sin(progress * Math.PI) * 1.65;
+      } else {
+        batPivot.rotation.x = 0.2;
+      }
+
+      // Fade message
+      if (messageTimer > 0) {
+        messageTimer -= dt;
+        if (messageTimer <= 0) msgEl.style.opacity = '0';
+      }
+
+      // Game State Machine
+      if (ballState === 'RUNUP' && !isGameOver) {
+        runupProgress += dt * 0.9;
+        bowlerGroup.position.z = -18.5 + runupProgress * 7.2;
+        bowlerGroup.position.y = Math.abs(Math.sin(runupProgress * Math.PI * 6)) * 0.12;
+        bowlingArmPivot.rotation.x = -runupProgress * Math.PI * 2;
+        ball.position.set(
+          bowlerGroup.position.x - 0.42,
+          1.45 + Math.sin(bowlingArmPivot.rotation.x) * 0.35,
+          bowlerGroup.position.z
+        );
+        camera.position.lerp(defaultCamPos, dt * 4);
+        camera.lookAt(0, 1.5, -10);
+
+        if (runupProgress >= 1) {
+          bowlerGroup.position.y = 0;
+          releaseBall();
+        }
+      } else if (ballState === 'BOWLING') {
+        ballVel.y -= 13.5 * dt;
+        ball.position.addScaledVector(ballVel, dt);
+
+        if (ball.position.y < 0.12) {
+          ball.position.y = 0.12;
+          ballVel.y = Math.abs(ballVel.y) * 0.72;
+        }
+
+        if (ball.position.z > 7.5) {
+          ballsBowled++;
+          if (Math.abs(ball.position.x) < 0.38 && ball.position.y < 1.2) {
+            wickets++;
+            playWicketSound();
+            updateHUD('W');
+            showMessage('BOWLED! OUT!', '#ff4d6d');
+          } else {
+            updateHUD('0');
+            showMessage('DOT BALL', '#adb5bd');
+          }
+          ballState = 'DEAD';
+          nextBallTimer = 1.3;
+        }
+      } else if (ballState === 'HIT') {
+        ballVel.y -= 14 * dt;
+        ball.position.addScaledVector(ballVel, dt);
+
+        if (ball.position.y < 0.12) {
+          ball.position.y = 0.12;
+          ballVel.y = Math.abs(ballVel.y) * 0.6;
+          ballVel.x *= 0.9;
+          ballVel.z *= 0.9;
+        }
+
+        // Dynamic camera follows the ball slightly
+        camera.lookAt(ball.position.x * 0.4, Math.max(1.2, ball.position.y * 0.4), ball.position.z * 0.5);
+
+        nextBallTimer -= dt;
+        if (nextBallTimer <= 0) startNextBall();
+      } else if (ballState === 'DEAD') {
+        nextBallTimer -= dt;
+        if (nextBallTimer <= 0) startNextBall();
+      }
+
+      renderer.render(scene, camera);
+    }
+
+    animate();
+  </script>
+</body>
+</html>
